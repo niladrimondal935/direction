@@ -1,0 +1,18 @@
+{
+  "name": "Direction — Future Simulator & Life Navigation",
+  "short_name": "Direction",
+  "start_url": "/#canvas",
+  "display": "standalone",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "orientation": "any",
+  "description": "Visual future simulator and life navigation system.",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='%2307090e'><rect width='512' height='512' rx='128' fill='%230d121d'/><circle cx='256' cy='256' r='180' stroke='%2300f2fe' stroke-width='32' fill='none'/><polygon points='336,176 296,296 176,336 216,216' fill='%2300f2fe'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

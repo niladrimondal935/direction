@@ -1,0 +1,263 @@
+/* Direction App - The Direction Visual Interactive Canvas */
+
+.canvas-viewport-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 75px);
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(13, 18, 29, 0.4) 0%, rgba(7, 9, 14, 0.95) 100%);
+  user-select: none;
+}
+
+/* Stage Ribbon Header */
+.stages-ribbon {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  padding: 0.6rem 1.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-glass);
+}
+
+.stage-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.stage-step.active {
+  color: var(--accent-cyan);
+}
+
+.stage-arrow {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/* Floating Canvas Toolbar Controls */
+.canvas-toolbar {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-depth);
+}
+
+.canvas-zoom-controls {
+  position: absolute;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Pan & Zoom Canvas World */
+.canvas-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3600px;
+  height: 2400px;
+  transform-origin: 0 0;
+  cursor: grab;
+}
+
+.canvas-world.is-dragging {
+  cursor: grabbing;
+}
+
+/* SVG Line Connections Layer */
+.canvas-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.connection-line {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+.connection-line.active {
+  stroke: var(--accent-cyan);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px var(--accent-cyan));
+}
+
+.connection-line.ripple-pulse {
+  stroke: var(--accent-rose);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 12px var(--accent-rose));
+  stroke-dasharray: 8 4;
+  animation: dashAnimation 1s linear infinite;
+}
+
+@keyframes dashAnimation {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Node Elements */
+.canvas-node {
+  position: absolute;
+  width: 280px;
+  background: var(--bg-glass-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-glass);
+  cursor: grab;
+  z-index: 10;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast), transform 0.1s ease-out;
+  touch-action: none;
+}
+
+.canvas-node:hover {
+  border-color: var(--border-highlight);
+  box-shadow: var(--shadow-depth);
+  z-index: 15;
+}
+
+.canvas-node.is-node-dragging {
+  cursor: grabbing;
+  z-index: 30;
+  transform: scale(1.03);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(0, 242, 254, 0.3);
+  border-color: var(--accent-cyan);
+}
+
+.canvas-node.status-completed {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, rgba(13, 18, 29, 0.85) 100%);
+}
+
+.canvas-node.status-in_progress {
+  border-color: rgba(0, 242, 254, 0.45);
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+}
+
+.canvas-node.glow-finish {
+  animation: nodeGlowBrief 2.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Node Internal Layout */
+.node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.node-drag-indicator {
+  color: var(--text-dim);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+}
+
+.node-title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 0.5rem;
+  color: var(--text-main);
+}
+
+.node-description {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 0.85rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.node-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
+
+.node-progress-fill {
+  height: 100%;
+  background: var(--grad-future);
+  border-radius: var(--radius-full);
+  transition: width 0.4s ease;
+}
+
+.node-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.node-deadline {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.node-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Alternative Branch Path Box */
+.alternative-path-card {
+  margin-top: 0.75rem;
+  padding: 0.65rem;
+  border-radius: var(--radius-sm);
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px dashed rgba(139, 92, 246, 0.4);
+  font-size: 0.75rem;
+}
+
+.alternative-path-card .alt-title {
+  font-weight: 700;
+  color: var(--accent-purple);
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
